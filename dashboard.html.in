@@ -440,6 +440,140 @@ dialog h3 {
     font-size: 12px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#pages {
+  margin: 14px 0;
+  gap: 6px;
+  border-bottom: 1px solid #d5e0e9;
+  padding: 0 0 12px;
+}
+#pages button {
+  font-size: 14px;
+}
+#scope {
+  width: auto;
+  max-width: 100%;
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#riskview,
+#annual {
+  padding-bottom: 30px;
+}
+#cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+#cases article,
+.annualpanel {
+  padding: 21px 23px;
+}
+#cases p {
+  margin: 10px 0;
+  font-size: 14px;
+}
+#cases .row {
+  margin-bottom: 10px;
+}
+#cases b {
+  color: #0a645d;
+}
+#cases small {
+  display: block;
+}
+#cases h2 {
+  overflow-wrap: anywhere;
+}
+.annualpanel {
+  margin-top: 15px;
+}
+#chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+#chart button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 3px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  background: transparent;
+}
+#chart button[aria-pressed="true"] {
+  border: 1px solid #007568;
+  background: #e6f4f1;
+  color: #075b56;
+}
+#chart i {
+  width: 80%;
+  background: #a3c4d2;
+  border-radius: 4px 4px 0 0;
+}
+#chart button[aria-pressed="true"] i {
+  background: #007568;
+}
+#breakdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+#breakdown p {
+  padding: 12px 15px;
+  background: #edf3f7;
+  border-radius: 9px;
+  font-size: 14px;
+}
+#breakdown b {
+  display: block;
+  font-size: 24px;
+  color: #143a51;
+}
+#annual p,
+#riskview p {
+  max-width: 900px;
+}
+.context {
+  margin: 12px 0 20px;
+}
+@media (max-width: 720px) {
+  #cases {
+    grid-template-columns: 1fr;
+  }
+  #pages {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  #pages button {
+    font-size: 12px;
+    padding: 8px 7px;
+  }
+  #chart {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+  }
+  #chart button {
+    font-size: 12px;
+  }
+  #breakdown {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .annualpanel {
+    padding: 16px;
+  }
+}
 </style>
   </head>
   <body>
@@ -465,12 +599,24 @@ dialog h3 {
       </div>
     </header>
     <main>
+      <nav id="pages" aria-label="Review views">
+        <button aria-pressed="true" data-page="baseline">Controls</button>
+        <button aria-pressed="false" data-page="riskview">Risk &amp; retest</button>
+        <button aria-pressed="false" data-page="annual">12-month study</button>
+      </nav>
+      <section id="baseline">
       <div class="row top">
         <div>
           <h1>IT control review</h1>
           <p id="subtitle"></p>
         </div>
-        <button id="download">Export selection ↓</button>
+        <div class="pair">
+          <select aria-label="Control scope" id="scope">
+            <option value="base">Core · 12 controls</option>
+            <option value="wide">Extended · 30 controls</option>
+          </select>
+          <button id="download">Export selection ↓</button>
+        </div>
       </div>
       <div class="stats" id="stats"></div>
       <div class="grid">
@@ -530,6 +676,24 @@ dialog h3 {
           next steps.</small
         >
       </div>
+      </section>
+      <section id="riskview" hidden>
+        <h1>Risk &amp; retest</h1>
+        <p class="context">21 Dec 2026 · Compare the 08:00 review with evidence available at 14:00. Scores use a fictional 1–5 likelihood × 1–5 impact scale. A lower score reflects confirmed remediation.</p>
+        <div id="cases"></div>
+        <p class="context" id="outcome"></p>
+      </section>
+      <section id="annual" hidden>
+        <h1>Would a login-only review miss conflicts?</h1>
+        <p class="context">A separate simulation with 9,500 people, 10,000 accounts and 50,000 role assignments. Nine conflicting role pairs and one leaver rule are evaluated at each month end in 2026.</p>
+        <div class="panel annualpanel">
+          <div class="row"><h2>Findings at month end</h2><small>Select a month to inspect its findings</small></div>
+          <div id="chart"></div>
+          <div id="breakdown" aria-live="polite"></div>
+          <p id="interpretation" class="context"></p>
+          <small>Across-account conflicts are included in the conflict count. Later reviews can repeat prior findings. The simulation holds account statuses fixed while role validity and employment dates vary.</small>
+        </div>
+      </section>
     </main>
     <dialog id="detail" aria-labelledby="detail-title">
       <div class="row">
@@ -542,7 +706,14 @@ dialog h3 {
     </script>
     <script>
 const el = (id) => document.getElementById(id);
-const { controls, alerts, summary } = JSON.parse(el("snapshot").textContent);
+const {
+  controls: base,
+  alerts,
+  summary,
+  retest,
+  extra,
+  months,
+} = JSON.parse(el("snapshot").textContent);
 const safe = (v) =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -556,244 +727,346 @@ const date = (v, full = false) =>
     year: full ? "numeric" : undefined,
     timeZone: "UTC",
   }).format(new Date(v + "T00:00:00Z"));
-const verified = (c) => c.Status === "Verified",
-  late = (c) => c.Late > 0,
-  gap = (c) => c.Evidence !== "Current",
-  high = (c) => late(c) && c.Priority === "High";
-const findings = (c) => alerts.filter((a) => a.control === c.ControlID);
-const n = (f) => controls.filter(f).length;
-const ordered = [...controls].sort(
-  (a, b) =>
-    Number(verified(a)) - Number(verified(b)) ||
-    a.DueDate.localeCompare(b.DueDate),
-);
-const metrics = [
-  [
-    "Verification rate",
-    ((100 * n(verified)) / controls.length).toFixed(1) + "%",
-    n(verified) + " of " + controls.length + " controls verified",
-  ],
-  ["Overdue actions", n(late), n(high) + " high priority"],
-  [
-    "Evidence gaps",
-    n(gap),
-    n((c) => c.Evidence === "Missing") +
-      " missing, " +
-      n((c) => c.Evidence === "Expired") +
-      " expired",
-  ],
-  [
-    "SAP findings",
-    alerts.length,
-    summary.active + " of " + summary.accounts + " accounts active",
-  ],
-];
-el("date").textContent = "Synthetic data   /   " + date(summary.as_of, true);
-el("subtitle").textContent =
-  "Access, evidence and follow-up across " +
-  new Set(controls.map((c) => c.Area)).size +
-  " IT areas";
-el("stats").innerHTML = metrics
+for (const b of el("pages").children)
+  b.onclick = () => {
+    el("date").textContent =
+      b.dataset.page === "annual"
+        ? "Synthetic data / Jan – Dec 2026"
+        : "Synthetic data / " + date(summary.as_of, true);
+    for (const entry of el("pages").children) {
+      entry.setAttribute("aria-pressed", String(entry === b));
+      el(entry.dataset.page).hidden = entry !== b;
+    }
+  };
+el("cases").innerHTML = retest
   .map(
-    ([k, v, d]) =>
-      '<div class="stat"><span>' +
-      k +
-      "</span><strong>" +
-      v +
-      "</strong><small>" +
-      d +
-      "</small></div>",
+    (f) =>
+      '<article class="panel"><div class="row"><h2>' +
+      safe(f.account) +
+      " · " +
+      safe(f.rule) +
+      "</h2>" +
+      '<span class="pill ' +
+      (f.status === "Closed" ? "ok" : "high") +
+      '">' +
+      safe(f.status) +
+      "</span></div>" +
+      "<small>" +
+      safe(f.ticket) +
+      " · " +
+      safe(f.owner) +
+      " · " +
+      safe(f.person) +
+      "</small>" +
+      "<p>" +
+      safe(f.evidence) +
+      "</p><b>Risk score " +
+      f.before +
+      " → " +
+      f.after +
+      " / 25</b><p>" +
+      safe(f.decision) +
+      "</p></article>",
   )
   .join("");
-for (const a of [...new Set(controls.map((c) => c.Area))].sort()) {
-  const all = controls.filter((c) => c.Area === a),
-    ok = all.filter(verified).length;
-  el("area").add(new Option(a, a));
-  el("areas").innerHTML +=
-    '<div class="meter"><span>' +
-    safe(a) +
-    '</span><div class="track"><div style="width:' +
-    (100 * ok) / all.length +
-    '%"></div></div><b>' +
-    ok +
-    " / " +
-    all.length +
-    "</b></div>";
-}
-const link = (c, txt, cls = "") =>
-  '<button class="' +
-  cls +
-  '" data-index="' +
-  controls.indexOf(c) +
-  '">' +
-  safe(txt) +
-  "</button>";
-el("decisions").innerHTML =
-  ordered
-    .filter(high)
-    .map(
-      (c) =>
-        '<div class="decision">' +
-        link(c, c.ControlID, "case") +
-        "<div><b>" +
-        safe(c.Control) +
-        "</b><p>" +
-        safe(c.Action) +
-        "</p></div></div>",
-    )
-    .join("") || "<p>No high-priority actions are overdue.</p>";
-const tabs = {
-  All: () => true,
-  Overdue: late,
-  "Evidence gaps": gap,
-  "SAP findings": (c) => findings(c).length > 0,
-  Verified: verified,
-};
-let tab = "All",
-  selection = [];
-for (let key in tabs) {
-  const b = document.createElement("button");
-  b.textContent = key;
-  b.onclick = () => {
-    tab = key;
-    render();
-  };
-  el("tabs").append(b);
-}
-function render() {
-  for (let b of el("tabs").children)
-    b.setAttribute("aria-pressed", String(b.textContent === tab));
-  const area = el("area").value,
-    q = el("search").value.toLowerCase().trim();
-  selection = ordered.filter(
-    (c) =>
-      tabs[tab](c) &&
-      (!area || c.Area === area) &&
-      [...Object.values(c), ...findings(c).flatMap((a) => Object.values(a))]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+const unresolved = retest.filter((f) => f.status === "Open");
+el("outcome").textContent =
+  unresolved.length +
+  " of " +
+  retest.length +
+  " findings still open. " +
+  (unresolved.some((f) => f.rule === "LEAVER")
+    ? "T06 stays open while a leaver finding remains unresolved. "
+    : "") +
+  "The Controls view retains the original morning snapshot.";
+const peak = Math.max(1, ...months.map((row) => row.findings));
+function chooseMonth(i) {
+  const m = months[i],
+    conflicts = m.findings - m.LEAVER;
+  Array.from(el("chart").children).forEach((button, j) =>
+    button.setAttribute("aria-pressed", String(i === j)),
   );
-  el("count").textContent =
-    "Showing " + selection.length + " of " + controls.length + " controls";
-  el("download").disabled = !selection.length;
-  el("rows").innerHTML =
-    selection
+  el("breakdown").innerHTML = [
+    [m.LEAVER, "Leaver accounts"],
+    [conflicts, "Role conflicts"],
+    [m.multi_account, "Across accounts"],
+    [m.people_flagged, "People flagged"],
+  ]
+    .map(([n, label]) => "<p><b>" + n + "</b>" + label + "</p>")
+    .join("");
+  el("interpretation").textContent =
+    date(m.as_of, true) +
+    " · Grouping by person and company revealed " +
+    m.multi_account +
+    " conflicts across two logins. A login-only review would detect " +
+    (conflicts - m.multi_account) +
+    " of " +
+    conflicts +
+    " conflicts in this constructed example.";
+}
+months.forEach((m, i) => {
+  const b = document.createElement("button");
+  b.innerHTML =
+    m.findings +
+    '<i style="height:' +
+    Math.round((144 * m.findings) / peak) +
+    'px"></i>' +
+    date(m.as_of).split(" ")[1];
+  b.onclick = () => chooseMonth(i);
+  el("chart").append(b);
+});
+chooseMonth(11);
+function showControls(controls) {
+  el("tabs").replaceChildren();
+  el("areas").replaceChildren();
+  el("area").replaceChildren(new Option("All areas", ""));
+  el("search").value = "";
+  const verified = (c) => c.Status === "Verified",
+    late = (c) => c.Late > 0,
+    gap = (c) => c.Evidence !== "Current",
+    high = (c) => late(c) && c.Priority === "High";
+  const findings = (c) => alerts.filter((a) => a.control === c.ControlID);
+  const n = (f) => controls.filter(f).length;
+  const ordered = [...controls].sort(
+    (a, b) =>
+      Number(verified(a)) - Number(verified(b)) ||
+      a.DueDate.localeCompare(b.DueDate),
+  );
+  const metrics = [
+    [
+      "Verification rate",
+      ((100 * n(verified)) / controls.length).toFixed(1) + "%",
+      n(verified) + " of " + controls.length + " controls verified",
+    ],
+    ["Overdue actions", n(late), n(high) + " high priority"],
+    [
+      "Evidence gaps",
+      n(gap),
+      n((c) => c.Evidence === "Missing") +
+        " missing, " +
+        n((c) => c.Evidence === "Expired") +
+        " expired",
+    ],
+    [
+      "SAP findings",
+      alerts.length,
+      summary.active + " of " + summary.accounts + " accounts active",
+    ],
+  ];
+  el("date").textContent = "Synthetic data   /   " + date(summary.as_of, true);
+  el("subtitle").textContent =
+    "Access, evidence and follow-up across " +
+    new Set(controls.map((c) => c.Area)).size +
+    " IT areas · 08:00 snapshot";
+  el("stats").innerHTML = metrics
+    .map(
+      ([k, v, d]) =>
+        '<div class="stat"><span>' +
+        k +
+        "</span><strong>" +
+        v +
+        "</strong><small>" +
+        d +
+        "</small></div>",
+    )
+    .join("");
+  for (const a of [...new Set(controls.map((c) => c.Area))].sort()) {
+    const all = controls.filter((c) => c.Area === a),
+      ok = all.filter(verified).length;
+    el("area").add(new Option(a, a));
+    el("areas").innerHTML +=
+      '<div class="meter"><span>' +
+      safe(a) +
+      '</span><div class="track"><div style="width:' +
+      (100 * ok) / all.length +
+      '%"></div></div><b>' +
+      ok +
+      " / " +
+      all.length +
+      "</b></div>";
+  }
+  const link = (c, txt, cls = "") =>
+    '<button class="' +
+    cls +
+    '" data-index="' +
+    controls.indexOf(c) +
+    '">' +
+    safe(txt) +
+    "</button>";
+  el("decisions").innerHTML =
+    ordered
+      .filter(high)
       .map(
         (c) =>
-          "<tr><td>" +
-          safe(c.ControlID) +
-          "</td><td>" +
-          link(c, c.Control) +
-          '</td><td><span class="pill ' +
-          (c.Priority === "High" ? "high" : "") +
-          '">' +
-          c.Priority +
-          "</span></td><td>" +
-          safe(c.Owner) +
-          "</td><td>" +
-          c.Evidence +
-          "</td><td>" +
-          date(c.DueDate) +
-          "</td><td>" +
-          (late(c)
-            ? '<span class="late">' + c.Late + "d late</span>"
-            : verified(c)
-              ? '<span class="pill ok">Verified</span>'
-              : c.DueDate === summary.as_of
-                ? "Due today"
-                : "Open") +
-          "</td></tr>",
+          '<div class="decision">' +
+          link(c, c.ControlID, "case") +
+          "<div><b>" +
+          safe(c.Control) +
+          "</b><p>" +
+          safe(c.Action) +
+          "</p></div></div>",
       )
-      .join("") ||
-    '<tr class="no"><td colspan="7">No matches. Change the area, search or filter.</td></tr>';
-}
-el("area").onchange = el("search").oninput = render;
-render();
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-index]");
-  if (!b) return;
-  const c = controls[Number(b.dataset.index)],
-    matches = findings(c);
-  el("tag").textContent = c.ControlID + " / " + c.Area;
-  el("body").innerHTML =
-    '<h2 id="detail-title">' +
-    safe(c.Control) +
-    "</h2><p>" +
-    safe(c.Owner) +
-    " · Due " +
-    date(c.DueDate, true) +
-    '</p><div class="item"><b>' +
-    c.Status +
-    "</b> · Test result: " +
-    c.TestResult +
-    "<br>Evidence: " +
-    c.Evidence +
-    " " +
-    safe(c.Reference) +
-    "</div><h3>Next step</h3><p>" +
-    safe(c.Action) +
-    "</p>" +
-    (matches.length
-      ? "<h3>Linked SAP findings</h3>" +
-        matches
-          .map(
-            (a) =>
-              '<div class="item"><b>' +
-              safe(a.account) +
-              " / " +
-              safe(a.person) +
-              " · " +
-              safe(a.company || a.rule) +
-              "</b><p>" +
-              (a.rule === "SOD"
-                ? "Vendor bank maintenance and payment approval in one company."
-                : "Active after employment ended on " + date(a.last_day, true) + "." +
-                  (a.payment_scope
-                    ? " Payment approval role still assigned in " + safe(a.payment_scope) + "."
-                    : "")) +
-              "</p></div>",
-          )
-          .join("") +
-        "<h3>Evidence required to close</h3><p>" +
-        (matches[0].rule === "LEAVER"
-          ? "Document the lock timestamp and review sign-ins after departure."
-          : "Attach the revised role export or an approved exception with proof of an independent check.") +
-        "</p>"
-      : "");
-  el("detail").showModal();
-});
-el("close").onclick = () => el("detail").close();
-el("download").onclick = () => {
-  if (!selection.length) return;
-  const quote = (x) => {
-    let s = String(x);
-    if (/^[=+@\x2d\t\r]/.test(s)) s = "'" + s;
-    return '"' + s.replaceAll('"', '""') + '"';
+      .join("") || "<p>No high-priority actions are overdue.</p>";
+  const tabs = {
+    All: () => true,
+    Overdue: late,
+    "Evidence gaps": gap,
+    "SAP findings": (c) => findings(c).length > 0,
+    Verified: verified,
   };
-  const keys = Object.keys(selection[0]);
-  const lines = [
-    keys.concat("LinkedAccounts"),
-    ...selection.map((c) =>
-      keys
-        .map((k) => c[k])
-        .concat(
-          findings(c)
-            .map((a) => a.account)
-            .join(" "),
-        ),
-    ),
-  ];
-  const file = new Blob(
-    ["\ufeff" + lines.map((row) => row.map(quote).join(",")).join("\r\n")],
-    { type: "text/csv;charset=utf-8" },
-  );
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
-  a.download = "control-review-" + summary.as_of + ".csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+  let tab = "All",
+    selection = [];
+  for (let key in tabs) {
+    const b = document.createElement("button");
+    b.textContent = key;
+    b.onclick = () => {
+      tab = key;
+      render();
+    };
+    el("tabs").append(b);
+  }
+  function render() {
+    for (let b of el("tabs").children)
+      b.setAttribute("aria-pressed", String(b.textContent === tab));
+    const area = el("area").value,
+      q = el("search").value.toLowerCase().trim();
+    selection = ordered.filter(
+      (c) =>
+        tabs[tab](c) &&
+        (!area || c.Area === area) &&
+        [...Object.values(c), ...findings(c).flatMap((a) => Object.values(a))]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+    );
+    el("count").textContent =
+      "Showing " + selection.length + " of " + controls.length + " controls";
+    el("download").disabled = !selection.length;
+    el("rows").innerHTML =
+      selection
+        .map(
+          (c) =>
+            "<tr><td>" +
+            safe(c.ControlID) +
+            "</td><td>" +
+            link(c, c.Control) +
+            '</td><td><span class="pill ' +
+            (c.Priority === "High" ? "high" : "") +
+            '">' +
+            c.Priority +
+            "</span></td><td>" +
+            safe(c.Owner) +
+            "</td><td>" +
+            c.Evidence +
+            "</td><td>" +
+            date(c.DueDate) +
+            "</td><td>" +
+            (late(c)
+              ? '<span class="late">' + c.Late + "d late</span>"
+              : verified(c)
+                ? '<span class="pill ok">Verified</span>'
+                : c.DueDate === summary.as_of
+                  ? "Due today"
+                  : "Open") +
+            "</td></tr>",
+        )
+        .join("") ||
+      '<tr class="no"><td colspan="7">No matches. Change the area, search or filter.</td></tr>';
+  }
+  el("area").onchange = el("search").oninput = render;
+  render();
+  document.onclick = (e) => {
+    const b = e.target.closest("button[data-index]");
+    if (!b) return;
+    const c = controls[Number(b.dataset.index)],
+      matches = findings(c);
+    el("tag").textContent = c.ControlID + " / " + c.Area;
+    el("body").innerHTML =
+      '<h2 id="detail-title">' +
+      safe(c.Control) +
+      "</h2><p>" +
+      safe(c.Owner) +
+      " · Due " +
+      date(c.DueDate, true) +
+      '</p><div class="item"><b>' +
+      c.Status +
+      "</b> · Test result: " +
+      c.TestResult +
+      "<br>Evidence: " +
+      c.Evidence +
+      " " +
+      safe(c.Reference) +
+      "</div><h3>Next step</h3><p>" +
+      safe(c.Action) +
+      "</p>" +
+      (matches.length
+        ? "<h3>Linked SAP findings</h3>" +
+          matches
+            .map(
+              (a) =>
+                '<div class="item"><b>' +
+                safe(a.account) +
+                " / " +
+                safe(a.person) +
+                " · " +
+                safe(a.company || a.rule) +
+                "</b><p>" +
+                (a.rule === "SOD"
+                  ? "Vendor bank maintenance and payment approval in one company."
+                  : "Active after employment ended on " +
+                    date(a.last_day, true) +
+                    "." +
+                    (a.payment_scope
+                      ? " Payment approval role still assigned in " +
+                        safe(a.payment_scope) +
+                        "."
+                      : "")) +
+                "</p></div>",
+            )
+            .join("") +
+          "<h3>Evidence required to close</h3><p>" +
+          (matches[0].rule === "LEAVER"
+            ? "Document the lock timestamp and review sign-ins after departure."
+            : "Attach the revised role export or an approved exception with proof of an independent check.") +
+          "</p>"
+        : "");
+    el("detail").showModal();
+  };
+  el("close").onclick = () => el("detail").close();
+  el("download").onclick = () => {
+    if (!selection.length) return;
+    const quote = (x) => {
+      let s = String(x);
+      if (/^[=+@\x2d\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replaceAll('"', '""') + '"';
+    };
+    const keys = Object.keys(selection[0]);
+    const lines = [
+      keys.concat("LinkedAccounts"),
+      ...selection.map((c) =>
+        keys
+          .map((k) => c[k])
+          .concat(
+            findings(c)
+              .map((a) => a.account)
+              .join(" "),
+          ),
+      ),
+    ];
+    const file = new Blob(
+      ["\ufeff" + lines.map((row) => row.map(quote).join(",")).join("\r\n")],
+      { type: "text/csv;charset=utf-8" },
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = "control-review-" + summary.as_of + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+}
+el("scope").onchange = () =>
+  showControls(el("scope").value === "base" ? base : base.concat(extra));
+el("scope").onchange();
 </script>
   </body>
 </html>

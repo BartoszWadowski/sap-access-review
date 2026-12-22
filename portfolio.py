@@ -56,6 +56,36 @@ def snapshot(folder: Path):
     return dict(controls=controls, alerts=alerts, summary=summary)
 
 
+def case_study(folder=ROOT / "data", monthly=ROOT / "reports" / "monthly.csv"):
+    """Keep simulated scale and retest cases separate from the base assessment."""
+    from assurance import START, assess
+    from scale import MONTHS, EXTRA_PAIRS
+
+    result = snapshot(folder)
+    if day(result["summary"]["as_of"]) != START.date():
+        raise ValueError("The fixed retest belongs to a different snapshot date")
+    extra = read_controls(folder / "extra_controls.csv")
+    base_ids = {row["ControlID"].casefold() for row in result["controls"]}
+    if any(row["ControlID"].casefold() in base_ids or row["AsOf"] != result["summary"]["as_of"]
+           for row in extra):
+        raise ValueError("Check the extended register for duplicate IDs or a different date")
+    with monthly.open(encoding="utf-8-sig", newline="") as stream:
+        months = list(csv.DictReader(stream, strict=True))
+    if [day(m["as_of"]) for m in months] != list(MONTHS):
+        raise ValueError("Expected 12 month ends. Run python scale.py.")
+    for row in months:
+        for key in row.keys() - {"as_of"}:
+            row[key] = int(row[key])
+            if row[key] < 0:
+                raise ValueError("Negative count")
+        total = sum(row[code] for code in ("LEAVER", "SOD", *EXTRA_PAIRS))
+        if (row["findings"] != total or row["multi_account"] > total - row["LEAVER"]
+                or row["people_flagged"] > min(total, row["people"])):
+            raise ValueError("Monthly totals do not reconcile")
+    result.update(retest=assess(folder), months=months, extra=extra)
+    return result
+
+
 def render(result):
     template = (ROOT / "dashboard.html.in").read_text(encoding="utf-8")
     payload = json.dumps(result, ensure_ascii=False).replace("<", r"\u003c")
@@ -63,6 +93,6 @@ def render(result):
 
 
 if __name__ == "__main__":
-    data = snapshot(ROOT / "data")
+    data = case_study()
     (ROOT / "index.html").write_text(render(data), encoding="utf-8")
     print("index.html", dict(Counter(c["Status"] for c in data["controls"])))

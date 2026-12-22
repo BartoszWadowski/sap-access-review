@@ -4,11 +4,19 @@
 
 [English overview](README.md) · [Raport Power BI](powerbi/README.md)
 
+## Trzy widoki analizy
+
+1. **Controls** obejmuje poranne wyniki. Przełącz widok z 12 na 30 kontroli. Po dodaniu [18 pozycji](data/extra_controls.csv) zweryfikowano 14 kontroli, osiem działań jest po terminie, a w dziewięciu przypadkach brakuje aktualnego dowodu. Power BI korzysta z podstawowej próby 12 kontroli.
+2. **Risk & retest** przedstawia [ponowny test o 14:00](reports/retest.csv). Dla U018 potwierdzono blokadę i niezależny przegląd aktywności. Ocena ryzyka spadła z 20 do 5 na 25. U007 nadal jest aktywne, dlatego kontrola T06 pozostaje otwarta. [Metoda oceny](docs/retest.md).
+3. **12-month study** to niezależna [symulacja](docs/scale.md) obejmująca 9500 osób, 10 000 kont, 50 000 przypisań ról i 10 reguł. W grudniu analiza po osobie i spółce wykryła 249 konfliktów. Analiza po samym koncie wykryła 194. W tej próbie celowo rozdzielono część uprawnień między kontami tej samej osoby.
+
+[Powiązania z ISO, NIS2, SOX i COBIT oraz oczekiwane dowody](docs/control-map.md) · [Wyniki miesięczne](reports/monthly.csv)
+
 ## Panel kontroli IT
 
 Po rozpakowaniu projektu otwórz `index.html`. Wyszukaj `U018` i kliknij **Leaver access removal**, aby sprawdzić, jakie uprawnienie pozostało na koncie. Wybierz **SAP findings**, wyczyść wyszukiwanie i otwórz **SAP payment roles**. Kontrola T11 ma aktualny dokument, ale wynik testu to `Fail`. Do zamknięcia potrzebne są jednocześnie aktualny dowód i pozytywny wynik testu.
 
-Panel obejmuje 12 kontroli w pięciu obszarach IT. Cztery kontrole zweryfikowano, a osiem pozostaje otwartych. Terminy czterech działań minęły. W czterech kontrolach brakuje aktualnego dowodu. Trzy kontrole należą do obu grup. Eksport CSV obejmuje odfiltrowane wiersze, liczniki na górze dotyczą całej próby.
+Podstawowy widok obejmuje 12 kontroli w pięciu obszarach IT. Cztery kontrole zweryfikowano, a osiem pozostaje otwartych. Terminy czterech działań minęły. W czterech kontrolach brakuje aktualnego dowodu. Trzy kontrole należą do obu grup. Eksport CSV obejmuje odfiltrowane wiersze, liczniki na górze dotyczą całej próby.
 
 ## Wynik analizy z 21 grudnia 2026 r.
 
@@ -26,6 +34,8 @@ Do ponownego wygenerowania raportów wystarczy Python 3.10 lub nowszy z bibliote
 
 ```bash
 python review.py
+python assurance.py
+python scale.py
 python portfolio.py
 python -m unittest discover -v
 ```
@@ -51,7 +61,7 @@ Dla U007 ostatnim dniem pracy był 11 grudnia. W danych z 21 grudnia konto jest 
 
 ### 2. Rozdział obowiązków · SOD
 
-*Segregation of Duties* ogranicza sytuacje, w których jedna osoba może samodzielnie przeprowadzić ryzykowną operację. Dla aktywnych kont grupuję ważne role według konta i spółki. Obie poniższe role muszą obowiązywać w dniu analizy.
+*Segregation of Duties* ogranicza sytuacje, w których jedna osoba może samodzielnie przeprowadzić ryzykowną operację. Dla aktywnych kont grupuję ważne role według osoby i spółki. Obie poniższe role muszą obowiązywać w dniu analizy.
 
 | Rola w symulacji | Uprawnienie |
 | --- | --- |
@@ -90,6 +100,6 @@ Wszystkie rekordy i nazwy ról są fikcyjne. Program symuluje eksport z uproszcz
 ### Granice interpretacji
 
 - Liczba alertów to liczba ustaleń. Jedno konto może wygenerować więcej niż jeden alert.
-- Reguła SOD działa na poziomie konta i spółki. Nie agreguje kilku kont jednej osoby. Przy analizie rzeczywistych danych trzeba by zweryfikować również zakresy uprawnień, kompletność eksportu i wyjątki.
+- Reguła SOD łączy role ze wszystkich aktywnych kont danej osoby w spółce i wskazuje, z którego konta pochodzi każde uprawnienie. Przy analizie rzeczywistych danych trzeba by zweryfikować również zakresy uprawnień, kompletność eksportu i wyjątki.
 - Statusy są migawką. Zmiana daty nie odtwarza historii kont. Dane o rolach nie pozwalają rozstrzygnąć, czy ktoś rzeczywiście wykonał przelew.
 - Testy obejmują obie reguły, warunki graniczne, błędy danych oraz generowanie raportów. Wyniki stanowią materiał do dalszego przeglądu.

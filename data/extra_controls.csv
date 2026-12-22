@@ -1,0 +1,19 @@
+ControlID,Area,Control,Owner,Priority,Evidence,TestResult,DueDate,Action,Reference,AsOf
+T13,Identity,Joiner authorisation,IAM lead,Medium,Current,Pass,2026-12-17,Retain the signed starter approvals.,E-113,2026-12-21
+T14,Identity,Temporary access expiry,IAM lead,High,Current,Fail,2026-12-20,Disable the expired grant and confirm the removal.,E-114,2026-12-21
+T15,Identity,Service account ownership,IAM lead,Medium,Expired,Pending,2026-12-23,Refresh the list of named service account owners.,E-115,2026-12-21
+T16,Network,Router configuration backup,Network lead,Medium,Current,Pass,2026-12-17,Store the configuration snapshot and review note.,E-116,2026-12-21
+T17,Network,External connection register,Network lead,Medium,Current,Pass,2026-12-18,Retain approved connections and renewal dates.,E-117,2026-12-21
+T18,Network,Network incident notification,Network lead,High,Missing,Pending,2026-12-22,Request the incident timeline and owner response.,,2026-12-21
+T19,Backup,Recovery exercise sign-off,Backup lead,High,Current,Pass,2026-12-19,Archive the signed recovery checklist.,E-119,2026-12-21
+T20,Backup,Backup retention period,Backup lead,Medium,Current,Pass,2026-12-16,Retain the retention policy comparison.,E-120,2026-12-21
+T21,Backup,Off-site copy availability,Backup lead,High,Current,Pending,2026-12-21,Review the external storage inventory.,E-121,2026-12-21
+T22,Backup,Backup failure escalation,Backup lead,Medium,Missing,Pending,2026-12-18,Get the escalation timestamp from the on-call team.,,2026-12-21
+T23,Cloud,Owner approval for resources,Cloud lead,Low,Current,Pass,2026-12-15,Keep the approved resource tags.,E-123,2026-12-21
+T24,Cloud,Audit log retention,Cloud lead,Medium,Current,Pass,2026-12-17,File the policy review and sampled log dates.,E-124,2026-12-21
+T25,Cloud,Production deployment approval,Cloud lead,High,Missing,Pending,2026-12-20,Obtain the release decision from the change owner.,,2026-12-21
+T26,Cloud,Cost anomaly review,Cloud lead,Low,Current,Pass,2026-12-21,Archive the signed exception list.,E-126,2026-12-21
+T27,Linux,Time synchronisation,Platform lead,Medium,Current,Pass,2026-12-15,Retain clock comparison results.,E-127,2026-12-21
+T28,Linux,Log forwarding coverage,Platform lead,High,Current,Pass,2026-12-17,Archive the inventory reconciliation.,E-128,2026-12-21
+T29,Linux,Maintenance approval,Platform lead,Medium,Expired,Pending,2026-12-19,Obtain the latest change approval and owner sign-off.,E-129,2026-12-21
+T30,Network,Emergency change review,Network lead,Medium,Current,Pending,2026-12-22,Review the change evidence with the duty manager.,E-130,2026-12-21

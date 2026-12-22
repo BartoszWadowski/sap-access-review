@@ -1,0 +1,5 @@
+ticket,account,person,rule,company,owner,opened_at,hr_last_day,lock_ref,locked_at,operator,review_id
+IAM-007,U007,P007,LEAVER,,IAM lead,2026-12-21T08:20,2026-12-11,,,,
+IAM-018,U018,P018,LEAVER,,IAM lead,2026-12-21T08:22,2026-11-30,LOCK-018,2026-12-21T10:15,IAM01,LOG-018
+FIN-005,U005,P005,SOD,PL01,Finance lead,2026-12-21T08:45,,,,,
+FIN-020,U020,P020,SOD,PL02,Finance lead,2026-12-21T08:50,,,,,

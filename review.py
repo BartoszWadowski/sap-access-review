@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 from reporting import write_reports
 
@@ -41,8 +42,15 @@ def day(value):
     return parsed
 
 
-def analyse(data_dir: Path, as_of: date):
-    """Both the reports and the test API use the same validated snapshot."""
+class AccessData(NamedTuple):
+    departures: dict[str, date | None]
+    owners: dict[str, str]
+    active: set[str]
+    assignments: list[tuple[str, str, str, date, date]]
+
+
+def load_data(data_dir: Path) -> AccessData:
+    """Validate all source rows once so monthly evaluations share the same inputs."""
     departures = {}
     for p in rows(data_dir, "pracownicy.csv", "id_osoby dzial data_odejscia"):
         person = p["id_osoby"]
@@ -62,26 +70,40 @@ def analyse(data_dir: Path, as_of: date):
         elif a["status"] != "ZABLOKOWANE":
             raise ValueError(f"{account}: nieznany status konta")
 
-    # A set prevents duplicated source rows from creating repeated alerts.
-    rights = defaultdict(set)
-    assignments = 0
+    assignments = []
     for r in rows(data_dir, "role.csv", "id_konta kod_spolki rola wazna_od wazna_do"):
-        assignments += 1
         account = r["id_konta"]
         if account not in owners:
             raise ValueError(f"Przypisanie roli do nieznanego konta {account}")
         start, end = day(r["wazna_od"]), day(r["wazna_do"])
         if start > end:
             raise ValueError(f"{account}: odwrócony zakres dat ważności roli")
-        if account in active and start <= as_of <= end:
-            rights[account, r["kod_spolki"]].add(r["rola"])
+        assignments.append((account, r["kod_spolki"], r["rola"], start, end))
     if not departures or not owners or not assignments:
         raise ValueError("Brak danych w co najmniej jednym pliku wejściowym")
+    return AccessData(departures, owners, active, assignments)
 
-    payment_scope = defaultdict(list)
-    for (account, company), roles in sorted(rights.items()):
-        if PAYMENT in roles:
-            payment_scope[account].append(company)
+
+def evaluate(data: AccessData, as_of: date, pairs: dict[str, tuple[str, str]] | None = None):
+    """Check LEAVER, SOD and any additional named incompatible role pairs."""
+    departures, owners, active, assignments = data
+    rules = {"SOD": (BANK, PAYMENT)}
+    for code, pair in (pairs or {}).items():
+        if not code or code in {"LEAVER", "SOD"}:
+            raise ValueError(f"Zastrzeżony lub pusty kod reguły {code!r}")
+        if (not isinstance(pair, (list, tuple)) or len(pair) != 2 or pair[0] == pair[1]
+                or not all(isinstance(role, str) and role.strip() for role in pair)):
+            raise ValueError(f"Reguła {code} wymaga dwóch różnych ról")
+        rules[code] = pair
+    relevant = {role for pair in rules.values() for role in pair}
+    # Keep the originating accounts for each role within a person/company pair.
+    rights = defaultdict(lambda: defaultdict(set))
+    payment_scope = defaultdict(set)
+    for account, company, role, start, end in assignments:
+        if account in active and start <= as_of <= end and role in relevant:
+            rights[owners[account], company][role].add(account)
+            if role == PAYMENT:
+                payment_scope[account].add(company)
 
     alerts = []
     # LEAVER checks accounts, even if they have no roles.
@@ -89,26 +111,37 @@ def analyse(data_dir: Path, as_of: date):
         person = owners[account]
         last_day = departures[person]
         if last_day and last_day < as_of:
-            scope = ", ".join(payment_scope[account])
+            scope = ", ".join(sorted(payment_scope[account]))
             evidence = f"Ostatni dzień pracy {last_day.isoformat()}. Konto aktywne."
             if scope:
                 evidence += f" Rola zatwierdzania płatności ({scope})."
             alerts.append(dict(rule="LEAVER", account=account, person=person, company="",
                                last_day=last_day.isoformat(), payment_scope=scope, evidence=evidence))
 
-    # SOD checks a pair of simultaneously valid roles in a single company.
-    for (account, company), roles in sorted(rights.items()):
-        if {BANK, PAYMENT} <= roles:
-            alerts.append(dict(rule="SOD", account=account, person=owners[account],
-                               company=company, evidence=f"{BANK} + {PAYMENT}"))
+    # One conflict per rule, person and company, even when roles span many accounts.
+    for (person, company), roles in sorted(rights.items()):
+        for code, (first, second) in rules.items():
+            if first not in roles or second not in roles:
+                continue
+            accounts = " + ".join(sorted(roles[first] | roles[second]))
+            labels = ("Zmiana rachunku", "Zatwierdzanie płatności") if code == "SOD" else ("Rola", "Rola")
+            evidence = (f"{labels[0]} ({first}) na {', '.join(sorted(roles[first]))}. "
+                        f"{labels[1]} ({second}) na {', '.join(sorted(roles[second]))}.")
+            alerts.append(dict(rule=code, account=accounts, person=person,
+                               company=company, evidence=evidence))
 
     summary = dict(people=len(departures), accounts=len(owners), active=len(active),
-                   roles=assignments, as_of=as_of.isoformat())
+                   roles=len(assignments), as_of=as_of.isoformat())
     return alerts, summary
 
 
+def analyse(data_dir: Path, as_of: date):
+    """Both the reports and the test API use the same validated snapshot."""
+    return evaluate(load_data(data_dir), as_of)
+
+
 def review_access(data_dir: Path, as_of: date) -> list[dict[str, str]]:
-    """Return one alert per matching account or account/company pair."""
+    """Return LEAVER per active account and SOD per person/company pair."""
     return analyse(data_dir, as_of)[0]
 
 

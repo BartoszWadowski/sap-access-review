@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 
-from portfolio import read_controls, render, snapshot
+from portfolio import read_controls, render, snapshot, case_study
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,4 +112,4 @@ class PortfolioTests(unittest.TestCase):
 
     def test_dashboard_matches_current_inputs(self):
         self.assertEqual((ROOT / "index.html").read_text(encoding="utf-8"),
-                         render(snapshot(self.data)))
+                         render(case_study(self.data)))
