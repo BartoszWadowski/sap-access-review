@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SAP access review — IT controls</title>
+    <style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f5f8;
+  color: #112e43;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main,
+header > div {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 28px;
+}
+header {
+  background: #102e44;
+  color: white;
+}
+header > div,
+.row,
+nav,
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header > div {
+  height: 66px;
+}
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 650;
+}
+header small {
+  color: #c8dce6;
+}
+svg {
+  display: block;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  letter-spacing: -1.3px;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+p,
+small {
+  color: #526779;
+}
+small {
+  font-size: 13px;
+}
+.top {
+  margin: 28px 0 20px;
+}
+.top p {
+  margin-top: 5px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cfdae2;
+  border-radius: 7px;
+  background: white;
+  padding: 8px 13px;
+  font-size: 14px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+}
+button:hover,
+select:hover {
+  border-color: #037669;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #27afa3;
+}
+.panel,
+.stats {
+  background: white;
+  border: 1px solid #dce5eb;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 18px;
+}
+.stat {
+  padding: 18px 22px;
+  position: relative;
+}
+.stat + .stat:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17%;
+  height: 66%;
+  border-left: 1px solid #dfe6ea;
+}
+.stat strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -1.1px;
+  line-height: 1.3;
+  margin: 3px 0;
+}
+.stat span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3e586c;
+}
+.stat:first-child strong {
+  color: #007568;
+}
+.stat:nth-child(2) strong,
+.late {
+  color: #b03629;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.grid .panel {
+  padding: 20px 23px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 72px 1fr 35px;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.track {
+  height: 9px;
+  border-radius: 5px;
+  background: #e8eef2;
+  overflow: hidden;
+}
+.track div {
+  height: 100%;
+  background: #00887a;
+  border-radius: 5px;
+}
+.meter b {
+  text-align: right;
+}
+.decision {
+  display: flex;
+  gap: 13px;
+  align-items: start;
+  padding: 15px 0 0;
+}
+.decision + .decision {
+  margin-top: 15px;
+  border-top: 1px solid #e6edf2;
+}
+.decision p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.case {
+  border: 0;
+  color: #9d3329;
+  background: #ffede7;
+  padding: 5px 9px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.case:hover {
+  text-decoration: underline;
+}
+.reg {
+  padding: 18px 22px 13px;
+}
+.filters {
+  justify-content: flex-start;
+  gap: 6px;
+}
+nav {
+  justify-content: flex-start;
+  gap: 7px;
+  margin-top: 13px;
+}
+nav button {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  color: #4f6473;
+}
+nav button[aria-pressed="true"] {
+  color: white;
+  background: #14384e;
+}
+.list {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #526979;
+  background: #f3f6f8;
+}
+td,
+th {
+  padding: 12px 14px;
+  border-top: 1px solid #e4ebf0;
+}
+td:first-child,
+th:first-child {
+  padding-left: 22px;
+}
+td:last-child,
+th:last-child {
+  padding-right: 22px;
+}
+td:first-child {
+  color: #48687e;
+}
+td button {
+  font: inherit;
+  font-weight: 650;
+  color: #0c615e;
+  text-align: left;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+td button:hover {
+  text-decoration: underline;
+}
+.pill {
+  font-weight: 600;
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef2f6;
+  color: #415c72;
+}
+.high {
+  color: #9e3b24;
+  background: #fcece6;
+}
+.ok {
+  color: #01685b;
+  background: #dcf4ec;
+}
+.late {
+  font-weight: 600;
+}
+.foot {
+  padding: 18px 0 30px;
+}
+.foot small {
+  font-size: 12px;
+}
+dialog {
+  border: none;
+  border-radius: 14px;
+  color: inherit;
+  width: min(510px, 94%);
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #102e4499;
+}
+dialog h2 {
+  margin: 16px 0 8px;
+  font-size: 24px;
+}
+dialog p {
+  margin: 4px 0 12px;
+}
+dialog h3 {
+  margin: 20px 0 7px;
+  font-size: 15px;
+}
+.item {
+  margin-top: 9px;
+  background: #f1f6f8;
+  border-radius: 7px;
+  padding: 12px;
+  font-size: 14px;
+}
+.item p {
+  margin: 3px 0;
+}
+.no {
+  padding: 24px;
+  text-align: center;
+}
+#download {
+  background: #006c61;
+  color: white;
+  border: 0;
+  padding: 11px 16px;
+}
+.hidden {
+  display: none;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat:nth-child(3):before {
+    display: none;
+  }
+  header > div {
+    height: auto;
+    padding: 14px 18px;
+    gap: 4px;
+  }
+  main {
+    padding: 0 15px;
+  }
+  .stat {
+    padding: 14px;
+  }
+  .stat strong {
+    font-size: 26px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  .top {
+    margin: 20px 0 14px;
+  }
+  .reg,
+  .grid .panel {
+    padding: 16px;
+  }
+  .filters {
+    width: 100%;
+  }
+  select,
+  input {
+    width: 100%;
+  }
+  .filters > * {
+    flex: 1;
+    min-width: 115px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  thead {
+    display: none;
+  }
+  tbody,
+  tr,
+  td,
+  table {
+    display: block;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px 16px;
+    border-top: 1px solid #e1eaf0;
+  }
+  td,
+  td:first-child,
+  td:last-child {
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+  td:nth-child(2) {
+    grid-column: 2/4;
+  }
+  td:nth-child(2) button {
+    font-size: 15px;
+  }
+  td:nth-child(4) {
+    grid-column: 2/3;
+  }
+  td:nth-child(6) {
+    grid-column: 2/3;
+  }
+  td:nth-child(7) {
+    text-align: right;
+  }
+  td:nth-child(5) {
+    text-align: right;
+  }
+  .no {
+    display: block;
+  }
+  header small {
+    font-size: 12px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <svg width="29" height="31" viewBox="0 0 30 32" aria-hidden="true">
+            <path
+              d="M15 2L27 6V15Q27 24 15 30Q3 24 3 15V6Z"
+              fill="none"
+              stroke="#55e2c6"
+              stroke-width="2.2"
+            />
+            <path
+              d="M9 15l4 4 8-9"
+              fill="none"
+              stroke="#55e2c6"
+              stroke-width="2.6"
+            /></svg
+          >SAP access review
+        </div>
+        <small id="date"></small>
+      </div>
+    </header>
+    <main>
+      <div class="row top">
+        <div>
+          <h1>IT control review</h1>
+          <p id="subtitle"></p>
+        </div>
+        <button id="download">Export selection ↓</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="grid">
+        <section class="panel">
+          <div class="row">
+            <h2>Verification by area</h2>
+            <small>Verified / total</small>
+          </div>
+          <div id="areas"></div>
+        </section>
+        <section class="panel">
+          <div class="row">
+            <h2>Needs a decision</h2>
+            <small>High priority, overdue</small>
+          </div>
+          <div id="decisions"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="reg">
+          <div class="row">
+            <h2>Control register</h2>
+            <div class="filters">
+              <input
+                type="search"
+                aria-label="Search register"
+                placeholder="Control, owner or account"
+                id="search"
+              /><select id="area" aria-label="Business area">
+                <option value="">All areas</option>
+              </select>
+            </div>
+          </div>
+          <nav id="tabs" aria-label="Control filter"></nav>
+        </div>
+        <div class="list">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Control</th>
+                <th>Priority</th>
+                <th>Owner</th>
+                <th>Evidence</th>
+                <th>Due</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="foot row">
+        <small id="count" aria-live="polite"></small
+        ><small
+          >Summary covers the full snapshot. Select a control for evidence and
+          next steps.</small
+        >
+      </div>
+    </main>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="row">
+        <strong id="tag"></strong><button id="close">Close ×</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script type="application/json" id="snapshot">
+      __SNAPSHOT__
+    </script>
+    <script>
+const el = (id) => document.getElementById(id);
+const { controls, alerts, summary } = JSON.parse(el("snapshot").textContent);
+const safe = (v) =>
+  String(v)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const date = (v, full = false) =>
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: full ? "numeric" : undefined,
+    timeZone: "UTC",
+  }).format(new Date(v + "T00:00:00Z"));
+const verified = (c) => c.Status === "Verified",
+  late = (c) => c.Late > 0,
+  gap = (c) => c.Evidence !== "Current",
+  high = (c) => late(c) && c.Priority === "High";
+const findings = (c) => alerts.filter((a) => a.control === c.ControlID);
+const n = (f) => controls.filter(f).length;
+const ordered = [...controls].sort(
+  (a, b) =>
+    Number(verified(a)) - Number(verified(b)) ||
+    a.DueDate.localeCompare(b.DueDate),
+);
+const metrics = [
+  [
+    "Verification rate",
+    ((100 * n(verified)) / controls.length).toFixed(1) + "%",
+    n(verified) + " of " + controls.length + " controls verified",
+  ],
+  ["Overdue actions", n(late), n(high) + " high priority"],
+  [
+    "Evidence gaps",
+    n(gap),
+    n((c) => c.Evidence === "Missing") +
+      " missing, " +
+      n((c) => c.Evidence === "Expired") +
+      " expired",
+  ],
+  [
+    "SAP findings",
+    alerts.length,
+    summary.active + " of " + summary.accounts + " accounts active",
+  ],
+];
+el("date").textContent = "Synthetic data   /   " + date(summary.as_of, true);
+el("subtitle").textContent =
+  "Access, evidence and follow-up across " +
+  new Set(controls.map((c) => c.Area)).size +
+  " IT areas";
+el("stats").innerHTML = metrics
+  .map(
+    ([k, v, d]) =>
+      '<div class="stat"><span>' +
+      k +
+      "</span><strong>" +
+      v +
+      "</strong><small>" +
+      d +
+      "</small></div>",
+  )
+  .join("");
+for (const a of [...new Set(controls.map((c) => c.Area))].sort()) {
+  const all = controls.filter((c) => c.Area === a),
+    ok = all.filter(verified).length;
+  el("area").add(new Option(a, a));
+  el("areas").innerHTML +=
+    '<div class="meter"><span>' +
+    safe(a) +
+    '</span><div class="track"><div style="width:' +
+    (100 * ok) / all.length +
+    '%"></div></div><b>' +
+    ok +
+    " / " +
+    all.length +
+    "</b></div>";
+}
+const link = (c, txt, cls = "") =>
+  '<button class="' +
+  cls +
+  '" data-index="' +
+  controls.indexOf(c) +
+  '">' +
+  safe(txt) +
+  "</button>";
+el("decisions").innerHTML =
+  ordered
+    .filter(high)
+    .map(
+      (c) =>
+        '<div class="decision">' +
+        link(c, c.ControlID, "case") +
+        "<div><b>" +
+        safe(c.Control) +
+        "</b><p>" +
+        safe(c.Action) +
+        "</p></div></div>",
+    )
+    .join("") || "<p>No high-priority actions are overdue.</p>";
+const tabs = {
+  All: () => true,
+  Overdue: late,
+  "Evidence gaps": gap,
+  "SAP findings": (c) => findings(c).length > 0,
+  Verified: verified,
+};
+let tab = "All",
+  selection = [];
+for (let key in tabs) {
+  const b = document.createElement("button");
+  b.textContent = key;
+  b.onclick = () => {
+    tab = key;
+    render();
+  };
+  el("tabs").append(b);
+}
+function render() {
+  for (let b of el("tabs").children)
+    b.setAttribute("aria-pressed", String(b.textContent === tab));
+  const area = el("area").value,
+    q = el("search").value.toLowerCase().trim();
+  selection = ordered.filter(
+    (c) =>
+      tabs[tab](c) &&
+      (!area || c.Area === area) &&
+      [...Object.values(c), ...findings(c).flatMap((a) => Object.values(a))]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+  );
+  el("count").textContent =
+    "Showing " + selection.length + " of " + controls.length + " controls";
+  el("download").disabled = !selection.length;
+  el("rows").innerHTML =
+    selection
+      .map(
+        (c) =>
+          "<tr><td>" +
+          safe(c.ControlID) +
+          "</td><td>" +
+          link(c, c.Control) +
+          '</td><td><span class="pill ' +
+          (c.Priority === "High" ? "high" : "") +
+          '">' +
+          c.Priority +
+          "</span></td><td>" +
+          safe(c.Owner) +
+          "</td><td>" +
+          c.Evidence +
+          "</td><td>" +
+          date(c.DueDate) +
+          "</td><td>" +
+          (late(c)
+            ? '<span class="late">' + c.Late + "d late</span>"
+            : verified(c)
+              ? '<span class="pill ok">Verified</span>'
+              : c.DueDate === summary.as_of
+                ? "Due today"
+                : "Open") +
+          "</td></tr>",
+      )
+      .join("") ||
+    '<tr class="no"><td colspan="7">No matches. Change the area, search or filter.</td></tr>';
+}
+el("area").onchange = el("search").oninput = render;
+render();
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-index]");
+  if (!b) return;
+  const c = controls[Number(b.dataset.index)],
+    matches = findings(c);
+  el("tag").textContent = c.ControlID + " / " + c.Area;
+  el("body").innerHTML =
+    '<h2 id="detail-title">' +
+    safe(c.Control) +
+    "</h2><p>" +
+    safe(c.Owner) +
+    " · Due " +
+    date(c.DueDate, true) +
+    '</p><div class="item"><b>' +
+    c.Status +
+    "</b> · Test result: " +
+    c.TestResult +
+    "<br>Evidence: " +
+    c.Evidence +
+    " " +
+    safe(c.Reference) +
+    "</div><h3>Next step</h3><p>" +
+    safe(c.Action) +
+    "</p>" +
+    (matches.length
+      ? "<h3>Linked SAP findings</h3>" +
+        matches
+          .map(
+            (a) =>
+              '<div class="item"><b>' +
+              safe(a.account) +
+              " / " +
+              safe(a.person) +
+              " · " +
+              safe(a.company || a.rule) +
+              "</b><p>" +
+              (a.rule === "SOD"
+                ? "Vendor bank maintenance and payment approval in one company."
+                : "Active after employment ended on " + date(a.last_day, true) + "." +
+                  (a.payment_scope
+                    ? " Payment approval role still assigned in " + safe(a.payment_scope) + "."
+                    : "")) +
+              "</p></div>",
+          )
+          .join("") +
+        "<h3>Evidence required to close</h3><p>" +
+        (matches[0].rule === "LEAVER"
+          ? "Document the lock timestamp and review sign-ins after departure."
+          : "Attach the revised role export or an approved exception with proof of an independent check.") +
+        "</p>"
+      : "");
+  el("detail").showModal();
+});
+el("close").onclick = () => el("detail").close();
+el("download").onclick = () => {
+  if (!selection.length) return;
+  const quote = (x) => {
+    let s = String(x);
+    if (/^[=+@\x2d\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replaceAll('"', '""') + '"';
+  };
+  const keys = Object.keys(selection[0]);
+  const lines = [
+    keys.concat("LinkedAccounts"),
+    ...selection.map((c) =>
+      keys
+        .map((k) => c[k])
+        .concat(
+          findings(c)
+            .map((a) => a.account)
+            .join(" "),
+        ),
+    ),
+  ];
+  const file = new Blob(
+    ["\ufeff" + lines.map((row) => row.map(quote).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" },
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = "control-review-" + summary.as_of + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+</script>
+  </body>
+</html>

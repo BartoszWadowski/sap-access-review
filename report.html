@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przegląd dostępów SAP · $as_of</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#152e43;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1110px;margin:auto;padding:0 28px}
+header{background:#102e42;color:white;padding:28px 0 32px;border-top:5px solid #53d2b0}
+.brand,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:12px;letter-spacing:1.55px;font-weight:700;color:#9be9d1}
+.brand span{display:flex;gap:9px;align-items:center}
+time{color:#d5e0e7;letter-spacing:.4px}
+h1{font-size:clamp(28px,4vw,40px);margin:15px 0 3px;letter-spacing:-1px;line-height:1.18}
+header p{margin:7px 0 0;color:#d0dde8}
+.summary{background:white;border:1px solid #d5e1e6;border-radius:12px;padding:20px 10px;margin:22px 0 26px;gap:0}
+.summary>div{flex:1;padding-left:22px;border-right:1px solid #dce5eb}
+.summary>div:last-child{border:0}
+.summary span,.owner,footer{font-size:13px;font-weight:550;color:#496074}
+.summary b{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.28;margin-top:3px}
+.summary>div:nth-child(3) b{color:#934226}.summary>div:last-child b{color:#056555}
+h2{font-size:21px;letter-spacing:-.4px;margin:0}h3{margin:0 0 2px;font-size:17px}
+nav{display:flex;flex-wrap:wrap;gap:5px}button{cursor:pointer;background:white;font:600 13px system-ui;color:#304c61;border:1px solid #bdcdd7;border-radius:8px;padding:8px 13px}
+button[aria-pressed=true]{color:white;background:#193b50;border-color:#193b50}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #197b6c;outline-offset:2px}
+table{width:100%;border-spacing:0;border:1px solid #d6e1e7;border-radius:10px;background:white;margin:14px 0;font-size:14px;overflow:hidden}
+th{text-align:left;color:#486075;font-size:12px;background:#e6edf2}
+th,td{padding:12px 16px}
+td{border-top:1px solid #e1e9ee;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;white-space:nowrap;padding:4px 8px}
+.LEAVER{color:#923e1b;background:#ffebdc}.SOD{color:#026253;background:#d9f4ed}
+.note{font-size:13px;color:#425f71;margin:0 0 22px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:15px;margin-top:13px}
+article{background:white;border:1px solid #d6e1e7;border-radius:10px;padding:18px 20px}
+article p{font-size:14px;margin:10px 0 0}
+footer{padding:20px 0 24px;font-weight:400}
+[hidden]{display:none!important}
+@media screen and (max-width:890px){
+ main,header>div{padding:0 16px}
+ .summary{padding:0}.summary>div{flex:0 0 50%;padding:12px 14px;border:0}
+ .summary b{font-size:24px}.row{gap:9px}button{font-size:12px;padding:8px}
+ table,tbody,tr,td{display:block}table{background:none;border:0}thead{display:none}
+ tr{background:white;padding:11px 15px;border-radius:9px;margin-bottom:12px;border:1px solid #d6e1e7}
+ td{display:grid;grid-template-columns:68px minmax(0,1fr);justify-items:start;gap:4px;overflow-wrap:anywhere;padding:4px 0;border:0;font-size:13px}
+ td::before{content:attr(data-field);color:#516779;font-size:12px;font-weight:600}
+}
+@media print{
+ @page{size:A4;margin:12mm}body{background:white;font-size:11px}nav{display:none}
+ header{color:#122e41;background:white;padding:10px 0}.brand,time,header p{color:#245566}
+ main,header>div{padding:0}.summary{margin:12px 0;padding:8px 0}
+ .summary>div{padding-left:9px}.summary b{font-size:20px}
+ .summary span,.owner,.note,footer{font-size:10px}h1{font-size:26px}h2{font-size:16px}
+ table{display:table}thead{display:table-header-group}tbody{display:table-row-group}tr{display:table-row}
+ th,td{display:table-cell;font-size:10px;padding:7px}td::before{content:none}
+ .pill{font-size:10px;padding:2px}.actions{grid-template-columns:1fr 1fr}
+ article{padding:12px}article p{font-size:11px}h3{font-size:14px}article,tr{break-inside:avoid}
+}
+</style>
+<header><div>
+<div class="brand"><span><svg width="26" height="25" viewBox="0 0 26 25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="2" width="21" height="21" rx="6"/><path d="M7 12l4 4 8-8"/></svg> SAP  /  IT GRC</span><time datetime="$as_of">Stan na $as_of</time></div>
+<h1>Przegląd dostępów do SAP</h1>
+<p>Symulacja na danych fikcyjnych · $people osób · $accounts kont · $roles przypisań ról</p>
+</div></header>
+<main>
+<div class="summary">
+<div><span>Aktywne konta</span><b>$active</b></div>
+<div><span>Wszystkie alerty</span><b>$total</b></div>
+<div><span>Konta po odejściu</span><b>$LEAVER</b></div>
+<div><span>Konflikty ról</span><b>$SOD</b></div>
+</div>
+<section $results>
+<div class="row"><h2>Do wyjaśnienia</h2>
+<nav aria-label="Filtr reguł" hidden>
+<button aria-pressed="true" data-code="ALL">Wszystkie</button>
+<button aria-pressed="false" data-code="LEAVER">Po odejściu</button>
+<button aria-pressed="false" data-code="SOD">Konflikt ról</button>
+</nav></div>
+<table aria-label="Alerty"><thead><tr><th>Konto</th><th>Osoba</th><th>Reguła</th><th>Spółka</th><th>Dowód w danych</th></tr></thead>
+<tbody>$table</tbody></table>
+<p class="note">Konflikt oznacza, że z jednego aktywnego konta można zmienić rachunek dostawcy i zatwierdzić płatność w tej samej spółce. Historię operacji trzeba sprawdzić osobno, aby ustalić, czy ktoś skorzystał z tych uprawnień.</p>
+<h2>Proponowane działania</h2>
+<div class="actions">$actions</div>
+</section>
+<p $empty>Żaden wpis nie spełnia warunków tych dwóch reguł. Sprawdź również kompletność danych i zakres analizy.</p>
+<footer>Przegląd dotyczy jednego zestawu danych. Statusy kont pochodzą z przekazanej listy. Liczniki na górze dotyczą całej próby.</footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('button');
+const items=document.querySelectorAll('[data-rule]');
+const bar=document.querySelector('nav');
+bar.hidden=false;
+buttons.forEach(b=>{
+  b.disabled=b.dataset.code!=='ALL' && !Array.from(items).some(x=>x.dataset.rule===b.dataset.code);
+  b.onclick=()=>{
+    buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+    items.forEach(item=>item.hidden=b.dataset.code!=='ALL' && b.dataset.code!==item.dataset.rule);
+    document.querySelector('h2').textContent=b.dataset.code==='ALL'?'Do wyjaśnienia':'Do wyjaśnienia · '+b.textContent;
+  };
+});
+</script>
+</html>

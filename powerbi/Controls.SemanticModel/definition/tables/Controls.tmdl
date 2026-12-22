@@ -1,0 +1,143 @@
+/// One row per control at the snapshot date. All data is synthetic.
+table Controls
+	lineageTag: 42d9d3be-c5f6-47eb-83e7-d78ba2da280b
+
+	/// Number of controls in the current selection.
+	measure 'Total Controls' = COALESCE ( COUNTROWS ( 'Controls' ), 0 )
+		formatString: #,0
+		lineageTag: 4bc97dae-74e7-4597-8fdc-d094fe5d852e
+
+	/// Controls with a passing test and current evidence.
+	measure 'Verified Controls' = CALCULATE ( [Total Controls], KEEPFILTERS ( 'Controls'[Status] = "Verified" ) )
+		formatString: #,0
+		lineageTag: 42945c2f-9717-4622-8310-f444bf1e5aa3
+
+	/// Share of selected controls verified. An empty selection has no rate.
+	measure 'Verification Rate' = DIVIDE ( [Verified Controls], [Total Controls] )
+		formatString: 0.0%
+		lineageTag: 301888bb-d76b-4909-8a37-26edf8cac368
+
+	/// Missing or expired evidence, regardless of the test result.
+	measure 'Evidence Gaps' = CALCULATE ( [Total Controls], KEEPFILTERS ( 'Controls'[Evidence] <> "Current" ) )
+		formatString: #,0
+		lineageTag: d2169cb8-5cc8-4ed1-b652-e69c026e2526
+
+	/// Open controls past their due date. Each has one next action.
+	measure 'Overdue Actions' = CALCULATE ( [Total Controls], KEEPFILTERS ( 'Controls'[Overdue] = "Yes" ) )
+		formatString: #,0
+		lineageTag: c4cae20c-e53c-4f90-b2d0-02c59ae30148
+
+	/// Overdue actions attached to high-priority controls.
+	measure 'High Overdue' = CALCULATE ( [Overdue Actions], KEEPFILTERS ( 'Controls'[Priority] = "High" ) )
+		formatString: #,0
+		lineageTag: c4a87c2c-f73e-46a9-9b76-7405b394caa2
+
+	column ControlID
+		dataType: string
+		isKey
+		lineageTag: a608881d-d12f-47ce-91e8-17345ed504c3
+		summarizeBy: none
+		sourceColumn: ControlID
+
+	column Area
+		dataType: string
+		lineageTag: a114fb04-3fe6-46ce-a4aa-f7664b7afd5c
+		summarizeBy: none
+		sourceColumn: Area
+
+	column Control
+		dataType: string
+		lineageTag: b3e0a55c-fb7e-4d05-bffe-aa5e741deb87
+		summarizeBy: none
+		sourceColumn: Control
+
+	column Owner
+		dataType: string
+		lineageTag: 885cb3b4-9cbf-4448-ac22-18be30b76431
+		summarizeBy: none
+		sourceColumn: Owner
+
+	column Priority
+		dataType: string
+		lineageTag: 57cd3958-cc4c-44ce-8fd4-1cb24ece4dd9
+		summarizeBy: none
+		sourceColumn: Priority
+
+	column Evidence
+		dataType: string
+		lineageTag: 986b7421-dfb4-458b-ae39-8ca19a897648
+		summarizeBy: none
+		sourceColumn: Evidence
+
+	column TestResult
+		dataType: string
+		lineageTag: b3c56d5c-1d23-40c5-b66f-7ce11cd69338
+		summarizeBy: none
+		sourceColumn: TestResult
+
+	column DueDate
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: c08cfbea-7e53-4c01-88a5-49f360bf3971
+		summarizeBy: none
+		sourceColumn: DueDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Action
+		dataType: string
+		lineageTag: b4328b47-2a6b-402f-aed0-658c02a878b6
+		summarizeBy: none
+		sourceColumn: Action
+
+	column Reference
+		dataType: string
+		lineageTag: 110324de-5c66-455a-a91c-31790d9f41cb
+		summarizeBy: none
+		sourceColumn: Reference
+
+	column AsOf
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 0a6d7f0e-a982-4252-85a8-acdf4b81955a
+		summarizeBy: none
+		sourceColumn: AsOf
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status = IF ( 'Controls'[Evidence] = "Current" && 'Controls'[TestResult] = "Pass", "Verified", "Open" )
+		dataType: string
+		lineageTag: 176757ae-3569-4026-b405-6abe47c2866e
+		summarizeBy: none
+
+	column Overdue = IF ( 'Controls'[Status] = "Open" && 'Controls'[DueDate] < 'Controls'[AsOf], "Yes", "No" )
+		dataType: string
+		lineageTag: c4a02fee-edc7-4610-b6eb-5ac8bc70f1ea
+		summarizeBy: none
+
+	partition Controls = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(CsvPath), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+				    Expected = {"ControlID", "Area", "Control", "Owner", "Priority", "Evidence", "TestResult", "DueDate", "Action", "Reference", "AsOf"},
+				    Source = if Table.ColumnNames(Headers) = Expected then Headers else error "Unexpected header. Use the original controls.csv column names and order.",
+				    IsoDate = (s as nullable text) as date => Date.FromText(s, [Format="yyyy-MM-dd", Culture="en-US"]),
+				    Dates = Table.TransformColumns(Source, {{"DueDate", IsoDate, type date}, {"AsOf", IsoDate, type date}}),
+				    Typed = Table.TransformColumnTypes(Dates, List.Transform(List.RemoveItems(Expected, {"DueDate", "AsOf"}), each {_, type text})),
+				    Invalid = Table.SelectRows(Typed, each
+				        List.Contains({null, ""}, Text.Trim([ControlID])) or
+				        not List.Contains({"High", "Medium", "Low"}, [Priority]) or
+				        not List.Contains({"Current", "Missing", "Expired"}, [Evidence]) or
+				        not List.Contains({"Pass", "Fail", "Pending"}, [TestResult]) or
+				        [DueDate] = null or [AsOf] = null),
+				    Checked =
+				        if not Table.IsEmpty(Invalid) then error "Check control IDs, priority, evidence, test results and dates."
+				        else if List.Count(List.Distinct(Typed[AsOf])) <> 1 then error "Provide exactly one snapshot date."
+				        else if List.Count(List.Distinct(Typed[ControlID], Comparer.OrdinalIgnoreCase)) <> Table.RowCount(Typed) then error "Duplicate control ID."
+				        else Typed
+				in
+				    Checked
+
+	annotation PBI_ResultType = Table

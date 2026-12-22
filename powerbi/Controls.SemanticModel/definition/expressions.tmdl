@@ -1,0 +1,5 @@
+/// Absolute path to the snapshot CSV on the computer running Power BI Desktop.
+expression CsvPath = "C:\sap-access-review\data\controls.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 23fb9027-2f9d-4c71-8a8b-07751866b639
+
+	annotation PBI_ResultType = Text

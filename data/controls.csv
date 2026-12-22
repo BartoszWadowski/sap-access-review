@@ -1,0 +1,13 @@
+ControlID,Area,Control,Owner,Priority,Evidence,TestResult,DueDate,Action,Reference,AsOf
+T01,Identity,Privileged account review,IAM lead,High,Current,Pass,2026-12-17,Retain the approved administrator roster.,E-101,2026-12-21
+T02,Backup,Database restore test,Backup lead,High,Missing,Pending,2026-12-16,Obtain the restore log or schedule a repeat test today.,,2026-12-21
+T03,Linux,Server patch review,Platform lead,Medium,Missing,Pending,2026-12-18,Escalate the pending maintenance window and request a patch report.,,2026-12-21
+T04,Network,Firewall rule review,Network lead,Medium,Expired,Pending,2026-12-21,Replace the previous cycle export and obtain sign-off.,E-104,2026-12-21
+T05,Cloud,Key rotation review,Cloud lead,Medium,Current,Pending,2026-12-22,Check key rotation dates against the approved inventory.,E-105,2026-12-21
+T06,Identity,Leaver access removal,Unassigned,High,Missing,Fail,2026-12-15,Ask the IAM lead to assign an owner and confirm account locks.,,2026-12-21
+T07,Backup,Daily backup checks,Backup lead,Medium,Current,Pass,2026-12-19,Archive the signed backup summary.,E-107,2026-12-21
+T08,Linux,Exception register,Platform lead,Low,Current,Pending,2026-12-23,Resolve the approval dependency and record the next review date.,E-108,2026-12-21
+T09,Network,Failover test,Network lead,Medium,Current,Pending,2026-12-20,Compare the failover log with the agreed test criteria.,E-109,2026-12-21
+T10,Cloud,Asset inventory,Cloud lead,Low,Current,Pass,2026-12-21,Retain the reconciled inventory and approval.,E-110,2026-12-21
+T11,Identity,SAP payment roles,Finance lead,High,Current,Fail,2026-12-28,Separate incompatible duties or validate an independent review.,E-111,2026-12-21
+T12,Linux,Alert delivery test,Platform lead,Medium,Current,Pass,2026-12-18,Retain test notifications and acknowledgements.,E-112,2026-12-21
