@@ -1,26 +1,29 @@
-# SAP Access Review
+# SAP Access Review · Identity and access governance
 
-[Wersja polska](README.pl.md) · [Access findings](reports/alerty.csv) · [IT control register](data/controls.csv) · [Power BI](powerbi/README.md)
+[Po polsku](README.pl.md) · [Monthly results](reports/monthly.csv) · [Retest evidence](reports/retest.csv) · [Power BI](powerbi/README.md)
 
-**Two former employees still have active accounts with payment approval roles.** Two other accounts can both change a supplier’s bank details and approve payments in the same company. Which cases should the control owner investigate first, and what would justify closing them?
+**One person, two accounts. Can they change a supplier’s bank details and approve a payment?** A review of each login in isolation can miss that combination. I built this Python case study to test how the unit of analysis changes the result.
 
-This portfolio case study uses fictional SAP-style exports, Python and Power BI. It links four account findings to two controls in a wider IT review. All records, role names and evidence references are synthetic.
+## December simulation · 9,500 people, 10,000 accounts, 50,000 role assignments
 
-## What changes when one person has two accounts?
+| Segregation of duties (SoD) review | Conflicts detected |
+| --- | ---: |
+| Check each account separately | 194 |
+| Combine active accounts by person | 249 |
+| Additional conflicts found | **55 (22.1% of all conflicts)** |
 
-A check that treats each login separately misses **55 of 249 conflicts** in the [December simulation](docs/scale.md). The same data yields 194 conflicts when each account is treated as a different person. The test suite reproduces both calculations. This scenario deliberately includes split roles. Its percentages only describe the example.
+The simulation deliberately splits roles across accounts. The percentage describes this synthetic dataset only. [Reproduce the comparison](docs/scale.md) or inspect the [12 monthly snapshots](reports/monthly.csv).
 
-| Review | How to explore it |
-| --- | --- |
-| **Controls** | Start with the original 12-control register. Select **Extended** to include [18 additional controls](data/extra_controls.csv). In this 30-control view, 14 are verified, eight actions are overdue and nine controls have missing or expired evidence. The Power BI project retains the core 12. |
-| **Risk & retest** | Compare the 08:00 review with [14:00 evidence](reports/retest.csv). The verified lock and activity review lower the U018 risk score from 20 to 5. U007 remains active, so the overall leaver control stays open. [Evidence timeline and scoring](docs/retest.md). |
-| **12-month study** | Explore [12 simulated month ends](reports/monthly.csv) covering 9,500 people, 10,000 accounts, 50,000 role assignments and 10 tests of access. This population is separate from the 24-account case. |
+## From a finding to a decision
 
-[Control mapping in Polish](docs/control-map.md) covers selected ISO/IEC 27001 and 27002 controls, NIS2, SOX and COBIT. The mapping is illustrative and does not constitute an assessment of regulatory compliance.
+A separate **24-account case** shows how to follow up on a risk. All records and evidence are fictional SAP-style exports.
+
+- **Payment roles.** Two accounts combine supplier bank maintenance and payment approval in one company. Ask Finance to verify effective access before recommending a role change. [Inspect the four access findings](reports/alerty.csv).
+- **Offboarding.** Evidence of locking U018 and reviewing activity reduced its risk score from 20 to 5. U007 remained active, so the overall control stayed open. [Trace the decision](docs/retest.md).
 
 ## Try the dashboard
 
-Download the repository via **Code → Download ZIP**, extract it and open `index.html` in a browser. It works offline. GitHub displays the HTML source.
+On GitHub, choose **Code → Download ZIP**, extract the folder and open `index.html` locally. No SAP connection is required.
 
 1. In the core scope search for `U018` and open **Leaver access removal**. Check the last working day, the remaining role and the evidence needed for closure.
 2. Clear the search and select **SAP findings**. Open **SAP payment roles** to see how a current document can still support a failed test.
@@ -72,3 +75,7 @@ The count drops from four to three. U020’s bank maintenance role is valid thro
 - The segregation of duties rule combines valid roles on all active accounts of a person in the same company on the same day. A role pair produces one finding per person and company even if several logins hold the roles. Real reviews would also require effective authorisations and approved exceptions.
 - Role assignments show potential access. Transaction logs would be needed to establish use. The scripts have no live SAP connection and make no access changes.
 - The register contains simulated test outcomes. The verification rate describes this sample only. Screenshots are static. The Power BI files were checked structurally, with a Desktop refresh still to be confirmed.
+
+## Related case
+
+[Mainframe Compliance](https://github.com/BartoszWadowski/mainframe-compliance) examines restart approvals, escalation deadlines and output reconciliation.
