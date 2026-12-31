@@ -4,6 +4,14 @@
 
 [English overview](README.md) · [Raport Power BI](powerbi/README.md)
 
+## Co umyka przy sprawdzaniu każdego konta osobno?
+
+W grudniowej symulacji 9 500 osób miało łącznie 10 000 kont. Analiza każdego konta osobno wykazała 194 konflikty uprawnień. Po połączeniu kont należących do tej samej osoby liczba konfliktów wzrosła do 249. **55 dodatkowych konfliktów** wynikało z podziału ról między różne konta jednej osoby.
+
+[Metoda i sposób odtworzenia wyniku](docs/scale.md) · [Wyniki miesięczne](reports/monthly.csv)
+
+W osobnym przykładzie obejmującym 24 konta można [prześledzić ponowną ocenę ryzyka](docs/retest.md) po zablokowaniu konta byłego pracownika.
+
 ## Trzy widoki analizy
 
 1. **Controls** obejmuje poranne wyniki. Przełącz widok z 12 na 30 kontroli. Po dodaniu [18 pozycji](data/extra_controls.csv) zweryfikowano 14 kontroli, osiem działań jest po terminie, a w dziewięciu przypadkach brakuje aktualnego dowodu. Power BI korzysta z podstawowej próby 12 kontroli.
